@@ -7,7 +7,7 @@ import { useShotUrl } from '../components/useShot'
 import { FreshBadge, FreshGauge, freshSentence } from '../components/Fresh'
 import { Qr } from '../components/Qr'
 import { Arrow, Check, Cross, Link as LinkIc } from '../components/Icons'
-import { fmtDuration } from '../lib/seal'
+import { appUrl, fmtDuration } from '../lib/seal'
 
 const fmtDate = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 const fmtTime = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
@@ -40,7 +40,7 @@ export function Dossier() {
   ].sort((a, b) => b.t - a.t)
 
   const share = async () => {
-    const url = `${location.origin}/registre/${ac.serial}`
+    const url = appUrl(`registre/${ac.serial}`)
     try { await navigator.clipboard.writeText(url); setToast('Lien du dossier copié') } catch { setToast(url) }
     setTimeout(() => setToast(''), 2500)
   }

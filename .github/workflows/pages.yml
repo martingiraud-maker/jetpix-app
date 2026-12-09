@@ -1,0 +1,47 @@
+# Démo en ligne sur GitHub Pages à chaque push sur main.
+# Production visée : Vercel + getjetpix.com (voir README).
+name: Démo GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        # Sans domaine personnalisé, le site vit sous /<nom-du-dépôt>/.
+        run: npm run build
+        env:
+          VITE_BASE: ${{ vars.PAGES_CUSTOM_DOMAIN && '/' || format('/{0}/', github.event.repository.name) }}
+      - name: Repli SPA et domaine
+        run: |
+          cp dist/index.html dist/404.html
+          if [ -n "${{ vars.PAGES_CUSTOM_DOMAIN }}" ]; then echo "${{ vars.PAGES_CUSTOM_DOMAIN }}" > dist/CNAME; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

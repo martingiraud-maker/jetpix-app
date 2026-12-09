@@ -5,6 +5,7 @@ import { ageText, freshness } from '../lib/freshness'
 import { FreshBadge } from '../components/Fresh'
 import { Clock, Link as LinkIc, Spark } from '../components/Icons'
 import type { Mission } from '../lib/types'
+import { appUrl } from '../lib/seal'
 
 const PRICE = { charter: 49, vente: 99, enhanced: 0 } as const
 
@@ -36,7 +37,7 @@ export function Operator() {
     setForm((f) => ({ ...f, serial: '', date: '' }))
   }
   const share = async (serial: string) => {
-    const url = `${location.origin}/registre/${serial}`
+    const url = appUrl(`registre/${serial}`)
     try { await navigator.clipboard.writeText(url); flash('Lien du dossier copié, prêt à envoyer à l’acheteur.') } catch { flash(url) }
   }
   const prefill = (serial: string, base: string) => {

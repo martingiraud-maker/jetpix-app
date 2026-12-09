@@ -110,8 +110,11 @@ export function decodeSeal(s: string): SealPayload {
   return p
 }
 
-export function sealUrl(p: SealPayload, origin = location.origin): string {
-  return `${origin}/v#${encodeSeal(p)}`
+/** URL absolue de l'app, quel que soit le chemin de publication. */
+export const appUrl = (path: string) => `${location.origin}${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`
+
+export function sealUrl(p: SealPayload): string {
+  return appUrl(`v#${encodeSeal(p)}`)
 }
 
 // ——— Vérification ———
