@@ -2,6 +2,11 @@
 
 **Le registre des cabines d'avions d'affaires.** Chaque cabine a un âge. JetPix lui donne une preuve.
 
+Le dépôt contient deux pages servies ensemble :
+
+- **Site vitrine** à la racine (`/`, fichier `index.html`, HTML statique autonome) : concept, protocole, offres, vision, contact. Ses boutons mènent aux espaces de l'app.
+- **Application** (`app.html`) servie pour toutes ses routes, avec son accueil sur `/app`.
+
 Application web progressive (installable sur téléphone) qui couvre tout le cycle :
 
 | Espace | Ce qu'on y fait |
@@ -39,7 +44,7 @@ Sans configuration, l'app tourne en **démo locale** : données dans le navigate
 
 ### 1. Hébergement (Vercel)
 1. Sur vercel.com : *Add New › Project*, importer ce dépôt. Framework détecté : Vite. Rien d'autre à régler (`vercel.json` gère les routes).
-2. *Settings › Domains* : ajouter `getjetpix.com` (et `app.getjetpix.com` si on garde le site vitrine à la racine), puis créer chez le registraire les enregistrements DNS indiqués par Vercel.
+2. *Settings › Domains* : ajouter `getjetpix.com`, puis créer chez le registraire les enregistrements DNS indiqués par Vercel. Le site vitrine et l'app partent ensemble sur le même domaine.
 
 Netlify fonctionne aussi (`public/_redirects` est fourni).
 

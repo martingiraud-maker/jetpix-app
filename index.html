@@ -1,20 +1,579 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JetPix · Registre des cabines</title>
-    <meta name="description" content="JetPix, le registre des cabines d'avions d'affaires : photo de cabine certifiée à date, scellée par l'assistant en escale, vérifiable par tous." />
-    <meta name="theme-color" content="#0D3A40" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetpix</title>
+<meta name="description" content="Jetpix, le registre des cabines d'avions d'affaires : photo de cabine certifiée à date, prise par l'assistant en escale selon un protocole fixe et scellée à la seconde où elle est prise.">
+<meta name="theme-color" content="#0D3A40">
+<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, premium et sobre : l'aviation d'affaires, la preuve, pas la frime
+   IDEA le dossier d'un appareil : un registre scellé, comme un carnet de route, que l'on consulte par immatriculation
+   PICTURE une cabine de jet en perspective vue dans le viseur de capture, avec le sceau Jetpix posé dessus
+   COLOUR vert pétrole profond en grands aplats, cuir et noyer dans la cabine, vert sceau pour la fraîcheur, orange et rouge pour l'expiration
+   TYPE Barlow Semi Condensed 800 (lettrage d'immatriculation) + Inter
+   LAYOUT titre en haut, cabine pleine largeur dessous avec le sceau ; sur téléphone : titre, cabine, sceau empilés */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081315);--ink:light-dark(#0b1a1c,#e6efee);--mute:light-dark(#4b5d5f,#9db1b1);--line:light-dark(#dbe4e3,#1d3135);--card:light-dark(#f2f6f5,#0f2124);--pet:#0d3a40;--pet2:#0a2c31;--seal:#1fbf68;--amb:#e8962a;--exp:#d2473a;--cream:#f4efe6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6vw,72px)}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:24px}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.lead{font-size:clamp(17px,1.6vw,19px);max-width:62ch;color:var(--mute)}
+.dark{background:var(--pet);color:#eaf3f2}
+.dark .lead{color:#b9d0cf}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.pri{background:var(--seal);color:#062114}
+.btn.sec{border-color:currentColor;background:transparent;color:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--pet2);color:#fff;padding:10px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:800 26px "Barlow Semi Condensed",sans-serif}
+.brand svg{width:34px;height:34px}
+.links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;color:#cfe1df;font-size:15px;padding:8px 0}
+.links a:hover{color:#fff}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+/* hero */
+.hero{background:var(--pet);color:#fff;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:32px}
+.hero .side{display:grid;gap:18px}
+.hero .side p{color:#c3d7d5;font-size:18px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.pic{position:relative;height:clamp(320px,46vw,560px);border-radius:20px 20px 0 0;overflow:hidden;background:#d9cdb9}
+.pic svg.cab{position:absolute;inset:0;width:100%;height:100%}
+.scan{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,rgba(31,191,104,.9),transparent);animation:scan 5s ease-in-out infinite}
+@keyframes scan{0%{transform:translateY(40px)}50%{transform:translateY(calc(clamp(320px,46vw,560px) - 44px))}100%{transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){.scan{animation:none;display:none}html{scroll-behavior:auto}}
+.seal{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(16px,3vw,40px);background:#fff;color:#0b1a1c;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.seal .ring{grid-row:span 4;width:76px;height:76px}
+.seal b{font:800 20px "Barlow Semi Condensed",sans-serif}
+.seal span{font-size:14px;color:#4b5d5f}
+.seal code{font-size:13px;color:#0d3a40}
+/* facts strip */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:24px;margin-top:40px}
+.facts div{border-top:2px solid var(--ink);padding-top:12px}
+.facts strong{display:block;font:800 clamp(40px,5vw,60px)/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.facts span{color:var(--mute);font-size:15px}
+/* problem */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ph{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.ph .img{position:relative;aspect-ratio:4/3;overflow:hidden}
+.ph .img svg{width:100%;height:100%;display:block}
+.ph.old .img svg{filter:sepia(.7) saturate(.6) contrast(.85) blur(.4px)}
+.ph .tag{position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;font:600 13px Inter,sans-serif;white-space:nowrap}
+.ph.old .tag{background:#fff;color:var(--exp)}
+.ph.new .tag{background:var(--seal);color:#062114}
+.ph p{padding:12px 14px;font-size:14px;color:var(--mute)}
+.ph p b{color:var(--ink);display:block;font-size:15px}
+.who{display:grid;gap:18px;margin-top:24px}
+.who div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.who b{font-weight:600}
+.quote{margin-top:28px;font:800 clamp(24px,2.6vw,32px)/1.15 "Barlow Semi Condensed",sans-serif}
+/* protocol */
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+.route::before{content:"";position:absolute;left:28px;right:28px;top:27px;height:4px;background:repeating-linear-gradient(90deg,var(--seal) 0 18px,transparent 18px 28px)}
+.st{position:relative}
+.st .dot{width:58px;height:58px;border-radius:50%;background:var(--pet2);border:4px solid var(--seal);display:grid;place-items:center;margin-bottom:16px}
+.st .dot svg{width:28px;height:28px}
+.st h3{margin-bottom:6px}
+.st p{color:#b9d0cf;font-size:15px}
+.st .min{display:inline-block;margin-bottom:8px;font-size:13px;color:var(--seal);font-weight:600}
+.neutral{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px;border-top:1px solid rgba(255,255,255,.18);padding-top:28px}
+.neutral b{display:block;font:800 22px "Barlow Semi Condensed",sans-serif;margin-bottom:4px}
+.neutral p{color:#b9d0cf;font-size:15px}
+/* verify */
+.vgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:32px}
+form.v{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 14px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+form.v input{flex:1 1 12em;width:auto;text-transform:uppercase;font-weight:600;letter-spacing:.04em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--pet);background:var(--pet);color:#fff}
+.small{font-size:13px;color:var(--mute);margin-top:12px}
+.cert{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.cert .hd{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:20px;background:var(--card);border-bottom:1.5px solid var(--line)}
+.cert .hd svg{width:92px;height:92px}
+.cert .st2{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.cert h3{font-size:30px;margin:6px 0 2px}
+.cert dl{display:grid;grid-template-columns:9em 1fr;margin:0;padding:8px 20px}
+.cert dt,.cert dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cert dt{color:var(--mute)}
+.cert dd code{overflow-wrap:anywhere;font-size:13px}
+.hist{padding:16px 20px 20px}
+.hist h4{margin:0 0 12px;font-size:15px}
+.tl{position:relative;height:56px}
+.tl .ax{position:absolute;left:0;right:0;top:20px;height:2px;background:var(--line)}
+.tl .pt{position:absolute;top:13px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);border:3px solid var(--bg)}
+.tl .lb{position:absolute;top:36px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.none{padding:28px 20px}
+/* audiences */
+.aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px;margin-top:36px}
+.aud article{background:var(--card);border-radius:18px;padding:24px;border:1px solid var(--line)}
+.aud svg{width:44px;height:44px;margin-bottom:14px}
+.aud h3{margin-bottom:8px}
+.aud p{color:var(--mute);font-size:15px}
+/* pricing */
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:20px;margin-top:36px}
+.plan{border:1.5px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.plan.hl{border-color:var(--seal);box-shadow:inset 0 0 0 1.5px var(--seal)}
+.plan .amt{font:800 52px/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.plan .amt small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.plan ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px;display:grid;gap:6px}
+.plan .soon{align-self:flex-start;background:var(--amb);color:#2a1700;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+/* vision */
+.hz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:40px;border-radius:18px;overflow:hidden}
+.hz div{padding:24px 20px;min-height:230px;display:flex;flex-direction:column;gap:10px}
+.hz div:nth-child(1){background:#14535b}.hz div:nth-child(2){background:#11474e}.hz div:nth-child(3){background:#0e3b41}.hz div:nth-child(4){background:#0a2c31;box-shadow:inset 0 4px 0 var(--seal)}
+.hz span{font-size:13px;color:var(--seal);font-weight:600}
+.hz b{font:800 26px/1.05 "Barlow Semi Condensed",sans-serif}
+.hz p{color:#b9d0cf;font-size:15px}
+.manif{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:56px;align-items:start}
+.manif p{font-size:18px;color:#d5e5e3;margin-bottom:14px}
+/* founder */
+.fd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.fd .big{font:800 clamp(96px,14vw,180px)/.9 "Barlow Semi Condensed",sans-serif;color:var(--pet)}
+:root[data-theme=dark] .fd .big{color:var(--seal)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fd .big{color:var(--seal)}}
+.fd ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.fd li{border-left:3px solid var(--seal);padding-left:14px}
+/* contact */
+.ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+form.c{display:grid;gap:14px}
+form.c label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.dark input,.dark select,.dark textarea{background:#0a2c31;color:#fff;border-color:#2a5a60}
+.ok{display:none;background:#0a2c31;border:1.5px solid var(--seal);border-radius:14px;padding:16px;color:#d5e5e3}
+footer{background:#061d20;color:#9db8b6;padding:40px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+@media (max-width:900px){.hero .top,.two,.vgrid,.manif,.ct{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}.hz{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}nav .btn{margin-left:auto}}
+@media (max-width:600px){.neutral{grid-template-columns:minmax(0,1fr)}.route,.hz{grid-template-columns:minmax(0,1fr)}.hz div{min-height:0}.pic{border-radius:14px 14px 0 0}.seal{position:static;max-width:none;border-radius:0 0 14px 14px;box-shadow:none}.heroPic{margin-bottom:0}.who div{grid-template-columns:minmax(0,1fr);gap:2px}.cert dl{grid-template-columns:minmax(0,1fr)}.cert dt{border:0;padding-bottom:0}.fd{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:minmax(0,1fr)}}
+.appLinks{margin-top:28px}
+.aud article .more{display:inline-block;margin-top:12px;font-weight:600;color:inherit;text-decoration:none;border-bottom:2px solid #1fbf68}
+footer .flinks{display:flex;gap:16px;flex-wrap:wrap}
+footer .flinks a{color:inherit;text-decoration:none;opacity:.85}
+footer .flinks a:hover{opacity:1;text-decoration:underline}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 120 120">
+      <path d="M10 38V10H38M82 10H110V38M110 82V110H82M38 110H10V82" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+      <path fill="currentColor" transform="translate(10 10) rotate(45 50 50)" d="M50 12C53 12 54.5 17 54.5 24V40L84 58V64L54.5 56L54 74L64 82V86L50 83L36 86V82L46 74L45.5 56L16 64V58L45.5 40V24C45.5 17 47 12 50 12Z"/>
+      <rect x="91" y="17" width="12" height="12" fill="#1fbf68"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Jetpix, accueil"><svg><use href="#mark"/></svg>JETPIX</a>
+    <div class="links">
+      <a href="#probleme">Le problème</a>
+      <a href="#protocole">Le protocole</a>
+      <a href="#verifier">Vérifier un appareil</a>
+      <a href="#offres">Offres</a>
+      <a href="#vision">Vision</a>
+      <a href="%BASE_URL%registre">Registre</a>
+    </div>
+    <a class="btn pri" href="%BASE_URL%operateur">Certifier un appareil</a>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <h1>Chaque cabine a un âge. Jetpix lui donne une preuve.</h1>
+      <div class="side">
+        <p>Jetpix est le registre des cabines d'avions d'affaires. À chaque escale, l'assistant au pied de l'avion photographie la cabine selon un protocole fixe, et la photo est scellée à la seconde où elle est prise.</p>
+        <div class="ctas">
+          <a class="btn pri" href="%BASE_URL%registre">Vérifier un appareil</a>
+          <a class="btn sec" href="#protocole">Voir le protocole</a>
+        </div>
+      </div>
+    </div>
+    <div class="pic heroPic">
+      <svg class="cab" id="cabHero" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cabine d'avion d'affaires vue dans le viseur de capture Jetpix"></svg>
+      <div class="scan" aria-hidden="true"></div>
+      <div class="seal" aria-label="Exemple de sceau Jetpix">
+        <svg class="ring" viewBox="0 0 76 76" id="heroRing"></svg>
+        <b>Certifié Jetpix</b>
+        <span>Falcon 900LX · 9H-JPX</span>
+        <span id="heroDate">Capturé le 2 déc. 2026 · Malte</span>
+        <code>empreinte 7f3a 91c2 … e04b</code>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="probleme">
+  <div class="wrap">
+    <div class="two">
+      <div>
+        <h2>Personne ne sait de quand date la photo.</h2>
+        <p class="lead" style="margin-top:16px">Le seul support de vente de l'aviation d'affaires n'a pas de date de péremption. Les photos de cabine circulent d'exploitant à broker, de broker à client, d'annonce en annonce, souvent prises le jour de la dernière réfection.</p>
+        <div class="who">
+          <div><b>L'affréteur</b><span>vend un vol sur une photo qu'il n'a pas prise et qu'il ne peut pas dater. C'est lui qui reçoit la réclamation.</span></div>
+          <div><b>Le propriétaire</b><span>vient de refaire sa cabine. Les annonces continuent d'afficher l'ancienne.</span></div>
+          <div><b>L'acheteur</b><span>fait 4 000 km pour une inspection que six photos honnêtes lui auraient évitée.</span></div>
+        </div>
+        <p class="quote">Tant que la preuve vient de celui qui vend, il n'y a pas de preuve.</p>
+      </div>
+      <div class="photos">
+        <figure class="ph old" style="margin:0">
+          <div class="img"><svg class="cabMini" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><span class="tag">Date inconnue</span></div>
+          <p><b>La photo qui circule</b>Envoyée par l'exploitant. Prise quand ? Par qui ? Retouchée ? Rien ne permet de le dire.</p>
+        </figure>
+        <figure class="ph new" style="margin:0">
+          <div class="img"><svg class="cabMini fresh" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><span class="tag">Scellée · 2 déc. 2026</span></div>
+          <p><b>La photo Jetpix</b>Prise par un tiers neutre, selon le protocole, horodatée, géolocalisée, empreinte du fichier publiée.</p>
+        </figure>
+      </div>
+    </div>
+    <div class="facts">
+      <div><strong>10 148</strong><span>avions d'affaires dans notre base de flottes, dont 7 346 joignables directement</span></div>
+      <div><strong>8 min</strong><span>pour une prise de vue sous protocole, pendant une escale qui a lieu de toute façon</span></div>
+      <div><strong>2 par an</strong><span>prises de vue incluses dans l'abonnement, pour un dossier toujours à moins de six mois</span></div>
+      <div><strong>1 lien</strong><span>par appareil, trois accès distincts, aucune photo téléchargeable sans sa date</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="protocole">
+  <div class="wrap">
+    <h2>Le tiers neutre est déjà au pied de l'avion.</h2>
+    <p class="lead" style="margin-top:16px">L'assistant en escale est sur le tarmac à chaque rotation. Il ne vend ni l'avion ni le vol : sa photo n'a rien à embellir. Jetpix l'équipe, le forme et le paie à la prise de vue. Une photo hors protocole est rejetée, donc non payée.</p>
+    <div class="route">
+      <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M3 12h18M14 5l7 7-7 7"/></svg></div><span class="min">Mission</span><h3>Déclencher</h3><p>Escale planifiée ou demande du propriétaire. L'assistant reçoit la mission dans son application.</p></div>
+      <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg></div><span class="min">8 minutes</span><h3>Capturer</h3><p>Kit dédié, angles imposés, carte colorimétrique dans le premier cadre. La même cabine, photographiée toujours de la même façon.</p></div>
+      <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><span class="min">À la prise de vue</span><h3>Sceller</h3><p>Horodatage, position, immatriculation, identité de l'assistant et empreinte du fichier, scellés avant que la photo ne quitte l'appareil.</p></div>
+      <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></div><span class="min">Un lien</span><h3>Diffuser</h3><p>Lecteur en marque blanche, date visible sur chaque image, vérification de l'empreinte en un clic.</p></div>
+    </div>
+    <div class="neutral">
+      <div><b>Zéro déplacement</b><p>Un photographe aviation facture son trajet. L'assistant est déjà au pied de l'appareil, déjà payé pour y être.</p></div>
+      <div><b>Zéro conflit d'intérêt</b><p>Il ne vend rien sur cet avion. C'est ce qui donne sa valeur à la photo, bien plus que l'appareil qui la prend.</p></div>
+      <div><b>Un réseau déjà maillé</b><p>Chaque terrain d'affaires a ses assistants. Le maillage existe : il suffit de l'équiper, station par station.</p></div>
+    </div>
+    <div class="ctas appLinks">
+      <a class="btn pri" href="%BASE_URL%handler">Ouvrir l'espace handler</a>
+      <a class="btn sec" href="%BASE_URL%kit">Équiper une station</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="verifier">
+  <div class="wrap">
+    <h2>Une immatriculation, un dossier, une date.</h2>
+    <div class="vgrid">
+      <div>
+        <p class="lead">Chaque appareil certifié a son dossier cabine : la dernière prise de vue, son âge exact, et l'historique de toutes les précédentes. Une immatriculation pour chercher, un numéro de série pour l'historique : le dossier suit l'avion même quand il change de pays. N'importe qui ayant le lien peut vérifier que la photo qu'on lui montre est bien celle qui a été scellée.</p>
+        <form class="v" id="vform" autocomplete="off">
+          <label for="tail" class="small" style="width:100%;margin:0">Immatriculation</label>
+          <input id="tail" name="tail" placeholder="Ex. 9H-JPX" maxlength="10" spellcheck="false">
+          <button class="btn pri" type="submit">Vérifier</button>
+        </form>
+        <div class="chips" id="chips"></div>
+        <p class="small">Appareils et immatriculations d'exemple, pour la démonstration.</p>
+        <div style="margin-top:28px;display:grid;gap:10px">
+          <div style="display:flex;gap:12px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:var(--seal);flex:none"></span><span><b>Frais</b> · dernière prise de vue de moins de 6 mois</span></div>
+          <div style="display:flex;gap:12px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:var(--amb);flex:none"></span><span><b>À renouveler</b> · entre 6 et 12 mois</span></div>
+          <div style="display:flex;gap:12px;align-items:center"><span style="width:14px;height:14px;border-radius:50%;background:var(--exp);flex:none"></span><span><b>Expiré</b> · plus de 12 mois, le sceau ne vaut plus pour l'état actuel</span></div>
+        </div>
+        <div class="ctas appLinks">
+          <a class="btn pri" href="%BASE_URL%registre">Ouvrir le registre</a>
+          <a class="btn sec" href="%BASE_URL%verifier">Vérifier un sceau ou un QR code</a>
+        </div>
+      </div>
+      <div class="cert" id="cert" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Un dossier, plusieurs portes.</h2>
+    <p class="lead" style="margin-top:16px">Chacun voit ce qui le concerne, personne ne voit le reste.</p>
+    <div class="aud">
+      <article><svg viewBox="0 0 44 44" fill="none" stroke="#1fbf68" stroke-width="2.5"><path d="M6 38V18l16-12 16 12v20z"/><path d="M17 38V26h10v12"/></svg><h3>Propriétaire</h3><p>L'état réel de son actif, daté. L'avant et l'après d'une réfection. Une preuve opposable en cas de litige, et un dossier qui se transmet à l'acheteur.</p><a class="more" href="%BASE_URL%registre">Voir le registre →</a></article>
+      <article><svg viewBox="0 0 44 44" fill="none" stroke="#1fbf68" stroke-width="2.5"><path d="M4 26l16-4 10-14 4 2-6 12 10-2 2 4-30 10z"/><path d="M4 38h36"/></svg><h3>Exploitant</h3><p>Un dossier à jour à présenter aux affréteurs, sans refaire de shooting à chaque saison. La qualité de sa cabine devient enfin un argument prouvable.</p><a class="more" href="%BASE_URL%operateur">Espace opérateur →</a></article>
+      <article><svg viewBox="0 0 44 44" fill="none" stroke="#1fbf68" stroke-width="2.5"><circle cx="22" cy="16" r="8"/><path d="M8 40c2-8 8-12 14-12s12 4 14 12"/></svg><h3>Affréteur et acheteur</h3><p>Un lien à transmettre au client, avec la date sur chaque image. Fini la réclamation à l'embarquement et l'inspection faite pour rien.</p><a class="more" href="%BASE_URL%verifier">Vérifier un sceau →</a></article>
+      <article><svg viewBox="0 0 44 44" fill="none" stroke="#1fbf68" stroke-width="2.5"><rect x="8" y="12" width="28" height="22" rx="3"/><path d="M16 12V8h12v4M8 22h28"/></svg><h3>Assistant en escale</h3><p>Ses missions, son protocole, ses paiements. Une ligne de revenu nouvelle sur une escale qui existe déjà. Ce n'est pas un fournisseur, c'est un membre du réseau.</p><a class="more" href="%BASE_URL%handler">Espace handler →</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="offres">
+  <div class="wrap">
+    <h2>Deux moments où la photo vaut de l'argent.</h2>
+    <p class="lead" style="margin-top:16px">Quand l'avion vole pour d'autres, et quand il change de mains. Prix par appareil, hors taxes, engagement de 12 mois sur les abonnements.</p>
+    <div class="price">
+      <div class="plan">
+        <h3>Charter</h3>
+        <div class="amt">49 € <small>par mois</small></div>
+        <ul><li>Deux prises de vue par an, sous protocole</li><li>Hébergement, lecteur en marque blanche, horodatage</li><li>Accès propriétaire, exploitant et affréteurs</li><li>Dégressif à partir de trois appareils</li></ul>
+      </div>
+      <div class="plan hl">
+        <h3>Vente</h3>
+        <div class="amt">99 € <small>par mois</small></div>
+        <ul><li>Tout le dossier Charter</li><li>Dossier enrichi pour les acheteurs, accès dédié</li><li>Historique transmis à l'acquéreur au closing</li><li>Bascule en Charter si l'avion reste en exploitation</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Enhanced</h3>
+        <div class="amt">2 200 € <small>une fois</small></div>
+        <ul><li>Shooting par un photographe aviation professionnel</li><li>Éclairage et redressement, pour la mise en vente</li><li>Douze mois d'abonnement Vente inclus</li><li>Sur une vente à 12 M$, le prix ne se discute pas</li></ul>
+      </div>
+      <div class="plan">
+        <span class="soon">Prochainement</span>
+        <h3>Preuve avant départ</h3>
+        <div class="amt">Sur demande</div>
+        <ul><li>Prise de vue au plus tard la veille du vol</li><li>Commandée par l'affréteur pour son client</li><li>La cabine que l'on voit est celle où l'on monte</li></ul>
+      </div>
+    </div>
+    <div class="ctas appLinks">
+      <a class="btn pri" href="%BASE_URL%operateur">Commander une prise de vue</a>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="vision">
+  <div class="wrap">
+    <h2>Demain, aucun avion d'affaires ne se vendra sans son dossier cabine.</h2>
+    <p class="lead" style="margin-top:16px">Une voiture d'occasion a son historique, un avion a ses carnets techniques. Sa cabine, qui fait le prix d'un vol et une part du prix d'une vente, n'a rien. Jetpix construit ce registre, une escale après l'autre.</p>
+    <div class="hz">
+      <div><span>Mois 1 à 4</span><b>La preuve</b><p>Dix appareils payants sur trois terrains. Protocole figé, premier lecteur en production.</p></div>
+      <div><span>Mois 5 à 11</span><b>Le réseau</b><p>Vingt-cinq stations équipées, cent appareils sous abonnement, premiers contrats avec les centres de réfection.</p></div>
+      <div><span>Mois 12 à 18</span><b>La densité</b><p>Trois cents appareils certifiés. Ouverture aux pièces détachées et discussions avec les distributeurs d'offres charter.</p></div>
+      <div><span>Au-delà</span><b>Le registre</b><p>Le dossier suit l'avion toute sa vie, d'un propriétaire à l'autre. La date Jetpix devient le réflexe du marché.</p></div>
+    </div>
+    <div class="manif">
+      <div>
+        <p>La valeur d'une certification vient de la série. Trois ans d'historique sur un appareil ne se rattrapent pas, et chaque station formée est une case que le suivant devra refaire terrain par terrain.</p>
+        <p>Le même réseau et la même brique de scellement servent ensuite les centres de réfection, qui doivent prouver l'état d'un intérieur à sa livraison, et le négoce de pièces, où une annonce sans photo datée du numéro de série ne se vérifie pas.</p>
+      </div>
+      <div>
+        <p class="quote" style="margin:0;color:#fff">On ne vend pas des photos. On vend la date, et le fait que personne n'a pu la changer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="fondateur">
+  <div class="wrap fd">
+    <div class="big">38</div>
+    <div>
+      <h2>avions vendus depuis le 28 août 2011.</h2>
+      <p class="lead" style="margin-top:14px">Jetpix est fondé par Martin Giraud, broker charter et négociant en aviation d'affaires depuis 2011.</p>
+      <ul>
+        <li>Il voit le déclencheur avant tout le monde : la mise en vente, le moment où le propriétaire paie.</li>
+        <li>Il a vécu le problème de l'intérieur : la photo qui ne correspond pas, le client perdu à l'embarquement.</li>
+        <li>Il connaît le client des deux côtés, et sait quelle photo fait signer et laquelle fait annuler.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="contact">
+  <div class="wrap ct">
+    <div>
+      <h2>Faites dater votre cabine.</h2>
+      <p class="lead" style="margin-top:16px">Propriétaire, exploitant, affréteur ou assistant en escale : dites-nous qui vous êtes et où se trouve votre appareil. Les premiers dossiers sont ouverts sur trois terrains.</p>
+    </div>
+    <form class="c" id="cform" novalidate>
+      <label for="role">Vous êtes
+        <select id="role" name="role"><option>Propriétaire</option><option>Exploitant</option><option>Affréteur ou broker</option><option>Assistant en escale</option><option>Investisseur</option></select>
+      </label>
+      <label for="email">Adresse e-mail
+        <input id="email" name="email" type="email" placeholder="nom@societe.com" required>
+      </label>
+      <label for="msg">Appareil, immatriculation ou terrain
+        <textarea id="msg" name="msg" rows="3" placeholder="Ex. Challenger 605, basé à Genève"></textarea>
+      </label>
+      <button class="btn pri" type="submit" style="justify-self:start">Envoyer la demande</button>
+      <div class="ok" id="ok" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><svg><use href="#mark"/></svg>JETPIX</a>
+    <span>La photo de cabine certifiée à date</span>
+    <span class="flinks"><a href="%BASE_URL%registre">Registre</a><a href="%BASE_URL%handler">Handler</a><a href="%BASE_URL%operateur">Opérateur</a><a href="%BASE_URL%verifier">Vérifier un sceau</a><a href="%BASE_URL%kit">Kit station</a></span>
+    <span>© 2026 Jetpix</span>
+  </div>
+</footer>
+
+<script>
+{
+const pad = n => String(n).padStart(2,'0');
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = d => d.toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'});
+const ago = (d, n) => { const x = new Date(today); x.setDate(x.getDate() - n); return x; };
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- cabine ---------- */
+function cabin(fresh){
+  const VX=510, FY=200, FB=330, W=1200, H=600;
+  const s = u => (H - (H-(FB-FY))*u)/H;
+  const top = u => FY*u, bot = u => H - (H-FB)*u;
+  let g = `<defs>
+    <linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#e6dccb"/><stop offset="1" stop-color="#d4c7b2"/></linearGradient>
+    <linearGradient id="wr" x1="1" x2="0"><stop offset="0" stop-color="#ddd2bf"/><stop offset="1" stop-color="#cdbfa8"/></linearGradient>
+    <linearGradient id="ce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f2e9"/><stop offset="1" stop-color="#e7dece"/></linearGradient>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5b4636"/><stop offset="1" stop-color="#7d6450"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6e0"/><stop offset="1" stop-color="#eaf4fb"/></linearGradient>
+    <linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9996b"/><stop offset="1" stop-color="#a87a50"/></linearGradient>
+  </defs>`;
+  g += `<rect width="${W}" height="${H}" fill="#d9cdb9"/>`;
+  g += `<polygon points="0,0 ${W},0 ${W-VX},${FY} ${VX},${FY}" fill="url(#ce)"/>`;
+  g += `<polygon points="0,${H} ${W},${H} ${W-VX},${FB} ${VX},${FB}" fill="url(#fl)"/>`;
+  g += `<polygon points="470,${H} 730,${H} 618,${FB} 582,${FB}" fill="#8f7763" opacity=".55"/>`;
+  g += `<polygon points="0,0 ${VX},${FY} ${VX},${FB} 0,${H}" fill="url(#wl)"/>`;
+  g += `<polygon points="${W},0 ${W-VX},${FY} ${W-VX},${FB} ${W},${H}" fill="url(#wr)"/>`;
+  /* frames */
+  [.1,.3,.48,.62,.74,.84,.92].forEach(u=>{
+    const k=s(u), x=VX*u, y=top(u);
+    g += `<rect x="${x}" y="${y}" width="${W-2*x}" height="${bot(u)-y}" rx="${70*k}" fill="none" stroke="#000" stroke-opacity=".05" stroke-width="${3*k}"/>`;
+  });
+  /* light strip */
+  g += `<polygon points="560,0 640,0 606,${FY} 594,${FY}" fill="#fff" opacity=".7"/>`;
+  /* walnut ledge */
+  const lh=[.6,.66];
+  g += `<polygon points="0,${H*lh[0]} ${VX},${FY+(FB-FY)*lh[0]} ${VX},${FY+(FB-FY)*lh[1]} 0,${H*lh[1]}" fill="#6b4a33"/>`;
+  g += `<polygon points="${W},${H*lh[0]} ${W-VX},${FY+(FB-FY)*lh[0]} ${W-VX},${FY+(FB-FY)*lh[1]} ${W},${H*lh[1]}" fill="#5e412d"/>`;
+  /* windows */
+  [.1,.36,.55,.67,.76,.83].forEach(u=>{
+    const k=s(u), y=top(u)+(bot(u)-top(u))*.36;
+    [[VX*u+26*k,1],[W-VX*u-26*k,-1]].forEach(([x])=>{
+      g += `<ellipse cx="${x}" cy="${y}" rx="${30*k}" ry="${56*k}" fill="#efe8dc"/>`;
+      g += `<ellipse cx="${x}" cy="${y}" rx="${20*k}" ry="${44*k}" fill="url(#sky)"/>`;
+    });
+  });
+  /* bulkhead */
+  g += `<rect x="${VX}" y="${FY}" width="${W-2*VX}" height="${FB-FY}" fill="#d8ccb7"/>`;
+  g += `<rect x="572" y="214" width="56" height="116" rx="4" fill="#c4b49b"/><circle cx="618" cy="276" r="3" fill="#8a6f50"/>`;
+  g += `<rect x="${VX+10}" y="${FY+40}" width="44" height="50" rx="3" fill="#6b4a33"/><rect x="${W-VX-54}" y="${FY+40}" width="44" height="50" rx="3" fill="#6b4a33"/>`;
+  /* seats */
+  const seat = (x,y,k,flip) => `<g transform="translate(${x} ${y}) scale(${flip?-k:k} ${k})">
+    <ellipse cx="115" cy="256" rx="125" ry="12" fill="#000" opacity=".22"/>
+    <rect x="50" y="212" width="130" height="40" rx="8" fill="#5a4231"/>
+    <rect x="30" y="0" width="170" height="175" rx="40" fill="url(#lt)"/>
+    <rect x="30" y="0" width="22" height="175" rx="11" fill="#000" opacity=".08"/>
+    <rect x="58" y="16" width="114" height="46" rx="20" fill="#d8ac80"/>
+    <path d="M60 80 H170" stroke="#8d6440" stroke-width="3" opacity=".5"/>
+    <rect x="30" y="150" width="170" height="64" rx="20" fill="#d2a274"/>
+    <rect x="0" y="118" width="42" height="98" rx="18" fill="#9a6e48"/>
+    <rect x="188" y="118" width="42" height="98" rx="18" fill="#9a6e48"/>
+    <rect x="2" y="118" width="38" height="12" rx="6" fill="#6b4a33"/>
+    <rect x="190" y="118" width="38" height="12" rx="6" fill="#6b4a33"/>
+  </g>`;
+  [.62,.42,.16].forEach(u=>{
+    const k=s(u), b=bot(u)-6*k, yt=b-260*k;
+    g += seat(VX*u+24*k, yt, k, false);
+    g += seat(W-VX*u-24*k, yt, k, true);
+  });
+  /* table between far seats */
+  {const u=.5,k=s(u); g += `<path d="M${600-120*k} ${bot(u)-150*k} h${240*k} l${20*k} ${22*k} h${-280*k}z" fill="#6b4a33"/><rect x="${592}" y="${bot(u)-128*k}" width="16" height="${110*k}" fill="#4e3626"/>`;}
+  /* viewfinder */
+  if(fresh!==false){
+    const m=36,L=70;
+    g += `<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="square" opacity=".95">
+      <path d="M${m} ${m+L}V${m}H${m+L}M${W-m-L} ${m}H${W-m}V${m+L}M${W-m} ${H-m-L}V${H-m}H${W-m-L}M${m+L} ${H-m}H${m}V${H-m-L}"/></g>
+      <g stroke="#fff" stroke-width="2" opacity=".6"><path d="M590 300h20M600 290v20"/></g>
+      <rect x="${W-m-30}" y="${m+16}" width="14" height="14" fill="#1fbf68"/>`;
+  }
+  return g;
+}
+document.getElementById('cabHero').innerHTML = cabin(true);
+document.querySelectorAll('.cabMini').forEach(el => el.innerHTML = cabin(el.classList.contains('fresh')));
+
+/* ---------- données d'exemple ---------- */
+const fleet = [
+  {t:'9H-JPX', sn:'s/n 312', m:'Falcon 900LX', c:'Super-midsize / heavy', p:'Malte, Luqa', d:[2,182,366,548]},
+  {t:'HB-JPX', sn:'s/n 5841', m:'Challenger 605', c:'Heavy', p:'Genève, Cointrin', d:[236,420,600]},
+  {t:'G-PIXL', sn:'s/n 9612', m:'Global 6000', c:'Ultra-long-range', p:'Londres, Farnborough', d:[41,223]},
+  {t:'F-HPIX', sn:'s/n 50500733', m:'Phenom 300E', c:'Light', p:'Paris, Le Bourget', d:[118,301,480,662]},
+  {t:'OE-GJP', sn:'s/n 560-6188', m:'Citation XLS+', c:'Midsize', p:'Vienne, Schwechat', d:[431,795]}
+];
+const agents = ['MLA-02','GVA-01','FAB-04','LBG-03','VIE-01'];
+function hex(str){
+  let h1=2166136261>>>0, out='';
+  for(let r=0;r<8;r++){ for(const ch of str+r){ h1 ^= ch.charCodeAt(0); h1 = Math.imul(h1,16777619)>>>0; } out += h1.toString(16).padStart(8,'0'); }
+  return out;
+}
+const state = d => d < 183 ? ['Frais','var(--seal)','#062114'] : d < 365 ? ['À renouveler','var(--amb)','#2a1700'] : ['Expiré','var(--exp)','#fff'];
+function ring(days, size){
+  const r = size/2-7, C = 2*Math.PI*r, f = Math.min(days/365,1), st = state(days);
+  const label = days < 365 ? Math.max(0,Math.round(days/30.44)) : '12+';
+  return `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e1e8e7" stroke-width="7"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${st[1]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*Math.max(f,.02)} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>
+  <text x="50%" y="${size/2+2}" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="800" font-size="${size*.3}" fill="currentColor">${label}</text>
+  <text x="50%" y="${size/2+size*.2}" text-anchor="middle" font-family="Inter,sans-serif" font-size="${size*.12}" fill="currentColor" opacity=".7">mois</text>`;
+}
+/* hero seal */
+{
+  const a = fleet[0], d0 = ago(today,a.d[0]);
+  document.getElementById('heroRing').innerHTML = ring(a.d[0],76);
+  document.getElementById('heroDate').textContent = 'Capturé le '+fmt(d0)+' · Malte';
+  document.querySelector('.ph.new .tag').textContent = 'Scellée · '+fmt(d0);
+}
+const cert = document.getElementById('cert');
+const chips = document.getElementById('chips');
+chips.innerHTML = fleet.map(a=>`<button type="button" class="chip" data-t="${a.t}" aria-pressed="false">${a.t}</button>`).join('');
+function show(tail){
+  const t = tail.trim().toUpperCase().replace(/\s+/g,'');
+  chips.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===t));
+  const i = fleet.findIndex(a=>a.t===t), a = fleet[i];
+  if(!a){
+    cert.innerHTML = `<div class="none"><h3>${esc(t||'—')}</h3><p class="lead" style="margin-top:10px">Aucun dossier Jetpix pour cette immatriculation. Un avion sans sceau n'est pas forcément en mauvais état : son état n'est simplement pas prouvé.</p><p class="small">Essayez l'un des appareils d'exemple ci-contre.</p></div>`;
+    return;
+  }
+  const days = a.d[0], st = state(days), last = ago(today,days), h = hex(a.t+iso(last));
+  const span = Math.max(...a.d)+40;
+  const pts = a.d.map((n,j)=>{ const x = 100 - n/span*100; const s2 = state(n); return `<span class="pt" style="left:${x}%;background:${j? 'var(--mute)':s2[1]}"></span>${j===0||j===a.d.length-1?`<span class="lb" style="left:${Math.min(Math.max(x,10),88)}%">${fmt(ago(today,n))}</span>`:''}`; }).join('');
+  cert.innerHTML = `<div class="hd"><svg viewBox="0 0 92 92">${ring(days,92)}</svg>
+    <div><span class="st2" style="background:${st[1]};color:${st[2]}">${st[0]}</span><h3>${esc(a.t)}</h3><span style="color:var(--mute)">${esc(a.m)} · ${esc(a.c)}</span></div></div>
+    <dl>
+      <dt>Numéro de série</dt><dd>${esc(a.sn)}, clé du dossier</dd>
+      <dt>Dernière prise</dt><dd>${fmt(last)}, il y a ${days} jour${days>1?'s':''}</dd>
+      <dt>Lieu</dt><dd>${esc(a.p)}</dd>
+      <dt>Assistant</dt><dd>Station ${agents[i]}, sous protocole</dd>
+      <dt>Empreinte</dt><dd><code>${h.slice(0,16)} ${h.slice(16,32)} ${h.slice(32,48)} ${h.slice(48)}</code></dd>
+      <dt>Validité</dt><dd>${days<183?'Valable jusqu’au '+fmt(ago(today,days-183)):days<365?'Nouvelle prise de vue à planifier':'Le sceau ne décrit plus l’état actuel'}</dd>
+    </dl>
+    <div class="hist"><h4>Historique du dossier · ${a.d.length} prises de vue</h4><div class="tl"><span class="ax"></span>${pts}</div></div>`;
+}
+document.getElementById('vform').addEventListener('submit', e=>{ e.preventDefault(); show(document.getElementById('tail').value); });
+chips.addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; document.getElementById('tail').value=b.dataset.t; show(b.dataset.t); });
+show(fleet[0].t);
+document.getElementById('tail').value = fleet[0].t;
+
+/* ---------- contact ---------- */
+document.getElementById('cform').addEventListener('submit', e=>{
+  e.preventDefault();
+  const em = document.getElementById('email'), ok = document.getElementById('ok');
+  ok.style.display='block';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value)){ ok.textContent='Indiquez une adresse e-mail valide pour que l’on puisse vous répondre.'; em.focus(); return; }
+  ok.textContent = 'Merci. Cette version de démonstration du site n’envoie encore aucun message : votre demande n’est pas partie. Le formulaire sera relié à la messagerie Jetpix à la mise en ligne.';
+});
+}
+</script>
+</body>
 </html>

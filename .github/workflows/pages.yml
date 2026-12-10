@@ -28,9 +28,9 @@ jobs:
         run: npm run build
         env:
           VITE_BASE: ${{ vars.PAGES_CUSTOM_DOMAIN && '/' || format('/{0}/', github.event.repository.name) }}
-      - name: Repli SPA et domaine
+      - name: Repli SPA (routes de l app) et domaine
         run: |
-          cp dist/index.html dist/404.html
+          cp dist/app.html dist/404.html
           if [ -n "${{ vars.PAGES_CUSTOM_DOMAIN }}" ]; then echo "${{ vars.PAGES_CUSTOM_DOMAIN }}" > dist/CNAME; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
