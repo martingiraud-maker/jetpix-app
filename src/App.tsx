@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Logo } from './components/Logo'
 import { ensureSeed } from './lib/store/seed'
 import { backend, startSync } from './lib/store/sync'
@@ -27,7 +27,7 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="topbar-in">
-          <NavLink to="/" className="brand" aria-label="JetPix, accueil"><Logo color="#fff" height={30} /></NavLink>
+          <NavLink to="/app" className="brand" aria-label="JetPix, accueil de l'application"><Logo color="#fff" height={30} /></NavLink>
           {!capture && (
             <nav className="nav" aria-label="Navigation principale">
               <NavLink to="/registre">Registre</NavLink>
@@ -45,7 +45,8 @@ export default function App() {
           <div className="wrap"><div className="empty pulse">Préparation du registre et scellement de l'historique de démonstration…</div></div>
         ) : (
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Navigate to="/app" replace />} />
+            <Route path="/app" element={<Home />} />
             <Route path="/registre" element={<Registry />} />
             <Route path="/registre/:serial" element={<Dossier />} />
             <Route path="/handler" element={<HandlerHome />} />
@@ -61,7 +62,7 @@ export default function App() {
       {!capture && (
         <footer className="footer">
           <div className="footer-in">
-            <span>JetPix · le registre des cabines d'avions d'affaires · Lisbonne</span>
+            <span><a href={import.meta.env.BASE_URL}>JetPix</a> · le registre des cabines d'avions d'affaires · Lisbonne</span>
             <span>Données de démonstration. Horodatage : {activeAuthority.label}.</span>
           </div>
         </footer>
