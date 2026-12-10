@@ -166,6 +166,46 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;
 footer .flinks{display:flex;gap:16px;flex-wrap:wrap}
 footer .flinks a{color:inherit;text-decoration:none;opacity:.85}
 footer .flinks a:hover{opacity:1;text-decoration:underline}
+
+/* === photographie réelle === */
+.hero{position:relative;min-height:min(92vh,900px);display:flex;align-items:flex-end;padding:0;overflow:hidden;isolation:isolate}
+.hero .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;z-index:-2;filter:saturate(1.05)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,44,49,.55) 0%,rgba(10,44,49,.05) 35%,rgba(7,30,33,.55) 70%,rgba(7,30,33,.96) 100%)}
+.hero .wrap{width:100%;padding:clamp(120px,18vw,200px) max(5vw,16px) clamp(32px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,420px);gap:40px;align-items:end}
+.hero h1{font-size:clamp(44px,7.2vw,104px);text-shadow:0 2px 24px rgba(0,0,0,.35);max-width:14ch}
+.hero .side p{color:#dbe9e7;font-size:clamp(17px,1.5vw,20px);text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.stamp{justify-self:end;background:rgba(255,255,255,.96);color:#0b1a1c;border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:3px 16px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:rotate(-1.2deg)}
+.stamp .ring{grid-row:span 4;width:76px;height:76px}
+.stamp b{font:800 22px "Barlow Semi Condensed",sans-serif;letter-spacing:.01em}
+.stamp span{font-size:14px;color:#4b5d5f}
+.stamp code{font-size:13px;color:#0d3a40}
+.hero .scan{top:auto;bottom:0;height:2px;opacity:.9}
+/* planche-contact */
+.sheet{background:var(--pet2);color:#fff;padding:0 0 28px}
+.sheet .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,32vw);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(5vw,16px);scrollbar-width:none}
+.sheet .strip::-webkit-scrollbar{display:none}
+.frame{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;scroll-snap-align:start;background:#0a2c31}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.frame:hover img{transform:scale(1.03)}
+.frame .d{position:absolute;left:12px;bottom:10px;font:800 15px/1.1 "Barlow Semi Condensed",sans-serif;color:#ffd56a;text-shadow:0 0 6px rgba(255,170,0,.55),0 1px 2px #000;letter-spacing:.04em}
+.frame .d small{display:block;font:500 12px Inter,sans-serif;color:#fff;letter-spacing:0;margin-top:3px;text-shadow:0 1px 2px #000}
+.frame .st{position:absolute;right:10px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--seal);box-shadow:0 0 0 3px rgba(31,191,104,.25)}
+.frame.amb .st{background:var(--amb);box-shadow:0 0 0 3px rgba(232,150,42,.25)}
+.frame.exp .st{background:var(--exp);box-shadow:0 0 0 3px rgba(210,71,58,.25)}
+.sheet .cap{padding:12px max(5vw,16px) 0;color:#b9d0cf;font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* avant / après */
+.ph .img img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.old .img img{filter:sepia(.55) saturate(.55) contrast(.85) brightness(.92)}
+/* protocole : photo tarmac */
+.proto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:12px}
+.proto .tarmac{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5;max-height:620px}
+.proto .tarmac img{width:100%;height:100%;object-fit:cover;display:block}
+.proto .tarmac .d{position:absolute;left:16px;bottom:14px;font:800 17px/1.1 "Barlow Semi Condensed",sans-serif;color:#ffd56a;text-shadow:0 0 6px rgba(255,170,0,.55),0 1px 2px #000;letter-spacing:.04em}
+.proto .tarmac .d small{display:block;font:500 13px Inter,sans-serif;color:#fff;letter-spacing:0;margin-top:3px}
+footer .credits{flex-basis:100%;font-size:12px;color:var(--mute);margin-top:6px}
+footer .credits a{color:inherit}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stamp{justify-self:start;transform:none}.proto{grid-template-columns:minmax(0,1fr)}.proto .tarmac{aspect-ratio:4/3}}
+@media (max-width:600px){.hero{min-height:88vh}.hero .wrap{padding-top:140px}.sheet .strip{grid-auto-columns:78vw}}
 </style>
 </head>
 <body>
@@ -194,31 +234,42 @@ footer .flinks a:hover{opacity:1;text-decoration:underline}
   </div>
 </nav>
 
-<header class="band hero" id="top">
+<header class="hero" id="top">
+  <img class="photo" src="https://images.unsplash.com/photo-1625513123245-fcb02d69ad12?auto=format&fit=crop&w=2400&q=80" alt="Cabine d'avion d'affaires, fauteuils en cuir fauve, lumière naturelle par les hublots" fetchpriority="high" onerror="this.src='https://images.unsplash.com/photo-1772354967311-167285eaa5f5?auto=format&fit=crop&w=2400&q=80'">
+  <div class="scan" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="top">
+    <div>
       <h1>Chaque cabine a un âge. Jetpix lui donne une preuve.</h1>
-      <div class="side">
-        <p>Jetpix est le registre des cabines d'avions d'affaires. À chaque escale, l'assistant au pied de l'avion photographie la cabine selon un protocole fixe, et la photo est scellée à la seconde où elle est prise.</p>
-        <div class="ctas">
+      <div class="side" style="margin-top:22px">
+        <p>Le registre des cabines d'avions d'affaires. À chaque escale, l'assistant au pied de l'avion photographie la cabine selon un protocole fixe, et la photo est scellée à la seconde où elle est prise.</p>
+        <div class="ctas" style="margin-top:20px">
           <a class="btn pri" href="%BASE_URL%registre">Vérifier un appareil</a>
-          <a class="btn sec" href="#protocole">Voir le protocole</a>
+          <a class="btn sec" href="#protocole" style="color:#fff">Voir le protocole</a>
         </div>
       </div>
     </div>
-    <div class="pic heroPic">
-      <svg class="cab" id="cabHero" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cabine d'avion d'affaires vue dans le viseur de capture Jetpix"></svg>
-      <div class="scan" aria-hidden="true"></div>
-      <div class="seal" aria-label="Exemple de sceau Jetpix">
-        <svg class="ring" viewBox="0 0 76 76" id="heroRing"></svg>
-        <b>Certifié Jetpix</b>
-        <span>Falcon 900LX · 9H-JPX</span>
-        <span id="heroDate">Capturé le 2 déc. 2026 · Malte</span>
-        <code>empreinte 7f3a 91c2 … e04b</code>
-      </div>
+    <div class="stamp" aria-label="Exemple de sceau Jetpix">
+      <svg class="ring" viewBox="0 0 76 76" id="heroRing"></svg>
+      <b>Certifié Jetpix</b>
+      <span>Falcon 900LX · 9H-JPX</span>
+      <span id="heroDate">Capturé le 2 déc. 2026 · Malte</span>
+      <code>empreinte 7f3a 91c2 … e04b</code>
     </div>
   </div>
 </header>
+
+<section class="sheet" aria-label="Planche-contact de cabines datées">
+  <div class="strip">
+    <figure class="frame" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1768346564233-d71f37bd19b6?auto=format&fit=crop&w=1200&q=75" alt="Salon avant d'un jet d'affaires"><span class="st"></span><figcaption class="d">02.12.2026 14:08<small>9H-JPX · Falcon 900LX · Malte</small></figcaption></figure>
+    <figure class="frame" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1772354967311-167285eaa5f5?auto=format&fit=crop&w=1200&q=75" alt="Cabine de jet d'affaires, fauteuils face à face"><span class="st"></span><figcaption class="d">27.11.2026 09:41<small>F-HJPX · Falcon 2000LXS · Le Bourget</small></figcaption></figure>
+    <figure class="frame" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1700811476970-2b42838f5f09?auto=format&fit=crop&w=1200&q=75" alt="Table de conférence dans une cabine de jet"><span class="st"></span><figcaption class="d">19.11.2026 16:22<small>A6-JPX · Global 6000 · Dubaï Al Maktoum</small></figcaption></figure>
+    <figure class="frame amb" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1772354838120-a78234bf7316?auto=format&fit=crop&w=1200&q=75" alt="Fauteuils en cuir clair dans une cabine de jet"><span class="st"></span><figcaption class="d">14.05.2026 11:05<small>CS-JPX · Citation XLS+ · Genève</small></figcaption></figure>
+    <figure class="frame" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1661954864180-e61dea14208a?auto=format&fit=crop&w=1200&q=75" alt="Table dressée à bord d'un jet d'affaires"><span class="st"></span><figcaption class="d">08.11.2026 07:50<small>9H-JPX · Falcon 900LX · Nice</small></figcaption></figure>
+    <figure class="frame exp" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1772354852092-0685c2bf32b2?auto=format&fit=crop&w=1200&q=75" alt="Cabine de jet d'affaires, vue vers l'arrière"><span class="st"></span><figcaption class="d">21.09.2025 15:33<small>T7-JPX · Legacy 650 · Farnborough</small></figcaption></figure>
+    <figure class="frame" style="margin:0"><img loading="lazy" src="https://images.unsplash.com/photo-1772354982639-5fdffe032394?auto=format&fit=crop&w=1200&q=75" alt="Deux fauteuils de jet d'affaires côté hublot"><span class="st"></span><figcaption class="d">30.11.2026 18:12<small>VP-CJX · Challenger 605 · Luton</small></figcaption></figure>
+  </div>
+  <div class="cap"><span>Chaque image porte sa date, scellée à la prise de vue. Vert : moins de 6 mois. Orange : à renouveler. Rouge : expirée.</span><span>Dossiers d'exemple</span></div>
+</section>
 
 <section class="band" id="probleme">
   <div class="wrap">
@@ -235,11 +286,11 @@ footer .flinks a:hover{opacity:1;text-decoration:underline}
       </div>
       <div class="photos">
         <figure class="ph old" style="margin:0">
-          <div class="img"><svg class="cabMini" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><span class="tag">Date inconnue</span></div>
+          <div class="img"><img loading="lazy" src="https://images.unsplash.com/photo-1768346564210-f382cdf18375?auto=format&fit=crop&w=1000&q=70" alt="Photo de cabine non datée"><span class="tag">Date inconnue</span></div>
           <p><b>La photo qui circule</b>Envoyée par l'exploitant. Prise quand ? Par qui ? Retouchée ? Rien ne permet de le dire.</p>
         </figure>
         <figure class="ph new" style="margin:0">
-          <div class="img"><svg class="cabMini fresh" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><span class="tag">Scellée · 2 déc. 2026</span></div>
+          <div class="img"><img loading="lazy" src="https://images.unsplash.com/photo-1772354967311-167285eaa5f5?auto=format&fit=crop&w=1000&q=75" alt="Photo de cabine scellée Jetpix"><span class="tag">Scellée · 2 déc. 2026</span></div>
           <p><b>La photo Jetpix</b>Prise par un tiers neutre, selon le protocole, horodatée, géolocalisée, empreinte du fichier publiée.</p>
         </figure>
       </div>
@@ -257,11 +308,16 @@ footer .flinks a:hover{opacity:1;text-decoration:underline}
   <div class="wrap">
     <h2>Le tiers neutre est déjà au pied de l'avion.</h2>
     <p class="lead" style="margin-top:16px">L'assistant en escale est sur le tarmac à chaque rotation. Il ne vend ni l'avion ni le vol : sa photo n'a rien à embellir. Jetpix l'équipe, le forme et le paie à la prise de vue. Une photo hors protocole est rejetée, donc non payée.</p>
+    <div class="proto">
+      <div class="tarmac"><img loading="lazy" src="https://images.unsplash.com/photo-1772354815085-0cb07ca438fe?auto=format&fit=crop&w=1400&q=75" alt="Jet d'affaires au parking, porte ouverte" onerror="this.src='https://images.unsplash.com/photo-1773554644657-2c9a9ecc95f9?auto=format&fit=crop&w=1400&q=75'"><span class="d">ESCALE · 8 MIN<small>L'assistant est déjà là. La photo aussi.</small></span></div>
+      <div>
     <div class="route">
       <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M3 12h18M14 5l7 7-7 7"/></svg></div><span class="min">Mission</span><h3>Déclencher</h3><p>Escale planifiée ou demande du propriétaire. L'assistant reçoit la mission dans son application.</p></div>
       <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg></div><span class="min">8 minutes</span><h3>Capturer</h3><p>Kit dédié, angles imposés, carte colorimétrique dans le premier cadre. La même cabine, photographiée toujours de la même façon.</p></div>
       <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><span class="min">À la prise de vue</span><h3>Sceller</h3><p>Horodatage, position, immatriculation, identité de l'assistant et empreinte du fichier, scellés avant que la photo ne quitte l'appareil.</p></div>
       <div class="st"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#1fbf68" stroke-width="2"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></div><span class="min">Un lien</span><h3>Diffuser</h3><p>Lecteur en marque blanche, date visible sur chaque image, vérification de l'empreinte en un clic.</p></div>
+    </div>
+      </div>
     </div>
     <div class="neutral">
       <div><b>Zéro déplacement</b><p>Un photographe aviation facture son trajet. L'assistant est déjà au pied de l'appareil, déjà payé pour y être.</p></div>
@@ -414,6 +470,7 @@ footer .flinks a:hover{opacity:1;text-decoration:underline}
     <span>La photo de cabine certifiée à date</span>
     <span class="flinks"><a href="%BASE_URL%registre">Registre</a><a href="%BASE_URL%handler">Handler</a><a href="%BASE_URL%operateur">Opérateur</a><a href="%BASE_URL%verifier">Vérifier un sceau</a><a href="%BASE_URL%kit">Kit station</a></span>
     <span>© 2026 Jetpix</span>
+    <span class="credits">Photographies d'illustration : Yaroslav Muzychenko, Andy Wang, Nitish Suri, Frugal Flyer, Oskar Kadaksoo, Meng Liming via <a href="https://unsplash.com/license" rel="noopener">Unsplash</a>. Immatriculations et dates : exemples de démonstration.</span>
   </div>
 </footer>
 
@@ -501,8 +558,6 @@ function cabin(fresh){
   }
   return g;
 }
-document.getElementById('cabHero').innerHTML = cabin(true);
-document.querySelectorAll('.cabMini').forEach(el => el.innerHTML = cabin(el.classList.contains('fresh')));
 
 /* ---------- données d'exemple ---------- */
 const fleet = [
