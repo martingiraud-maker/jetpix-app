@@ -29,16 +29,16 @@
 <main id="contenu">
 <div class="vol" id="top">
   <div class="stage" id="stage">
-    <picture><source media="(max-aspect-ratio:9/10)" srcset="/src/site/img/accueil-m.webp"><img class="poster" src="/src/site/img/accueil.webp" alt="Cabine d'avion d'affaires : fauteuils en cuir cognac, tables en noyer, lumière de fin de journée" fetchpriority="high"></picture>
-    <canvas id="cabine" role="img" aria-label="Vue à 360° de la cabine. Glissez pour regarder autour de vous."></canvas>
+    <picture id="cabine"><source media="(max-aspect-ratio:9/10)" srcset="/src/site/img/cabine-m.webp"><img src="/src/site/img/cabine.webp" alt="Cabine d'un jet d'affaires long-courrier : fauteuils en cuir crème, boiseries sombres, hublots de chaque côté" fetchpriority="high"></picture>
+    <picture id="annonce" aria-hidden="true"><source media="(max-aspect-ratio:9/10)" srcset="/src/site/img/annonce-m.webp"><img src="/src/site/img/annonce.webp" alt=""></picture>
     <div class="shade" id="shade"></div>
     <div class="wipe" id="wipe" aria-hidden="true"><i></i><span class="l">À bord, aujourd'hui</span><span class="r">Dans l'annonce</span></div>
   </div>
 
   <section class="hero" id="hero">
     <div class="hero-t">
-      <h1>Montez à bord de&nbsp;votre&nbsp;avion.</h1>
-      <p>Jetpix photographie votre cabine à l'escale, et&nbsp;prouve la date de chaque image.</p>
+      <h1 id="titre">Montez à bord de&nbsp;votre&nbsp;avion.</h1>
+      <p id="sous">Jetpix photographie votre cabine à l'escale, et&nbsp;prouve la date de chaque image.</p>
     </div>
     <div class="hero-b">
       <form id="immat" autocomplete="off">
@@ -46,14 +46,14 @@
         <input id="reg" name="reg" maxlength="8" placeholder="F-HJPX" spellcheck="false" autocapitalize="characters" enterkeyhint="go">
         <button type="submit">Monter à bord</button>
       </form>
-      <p class="hint" id="hint" aria-live="polite">Glissez pour regarder autour de vous</p>
+      <p class="hint" id="hint" aria-live="polite">Faites défiler</p>
     </div>
   </section>
 
   <section class="scene" id="s1">
     <div class="card">
       <h2>Chaque cabine a un&nbsp;âge.</h2>
-      <p>Vous l'avez refaite. Le cuir, le noyer, la moquette. Mais l'annonce, le courtier et l'affréteur montrent encore l'ancienne, parce que la photo qui circule n'a pas de date.</p>
+      <p>La photo de votre avion circule d'annonce en annonce. Date-t-elle du mois dernier ou d'il y a six ans ? Personne ne peut le dire, et l'acheteur imagine le pire.</p>
     </div>
   </section>
 
@@ -78,7 +78,7 @@
     <p>Voici une photo scellée, pour la démonstration. Touchez-la où vous voulez pour la retoucher, comme on efface une tache avant une vente.</p>
   </div>
   <div class="triche">
-    <div class="photo"><canvas id="photo" width="1200" height="800" role="img" aria-label="Photo scellée d'un fauteuil. Cliquez pour la retoucher."></canvas><span class="stamp" data-stamp></span></div>
+    <div class="photo"><canvas id="photo" width="1200" height="800" role="img" aria-label="Photo d'une cabine. Cliquez pour la retoucher."></canvas><span class="stamp" data-stamp></span></div>
     <div class="sceau" id="sceau" data-ok="1">
       <p class="etat" id="etat" role="status">Sceau valide</p>
       <p class="detail" id="detail">Aucun pixel n'a changé depuis la prise de vue.</p>
@@ -115,7 +115,7 @@
 </section>
 
 <section class="fin">
-  <img src="/src/site/img/nuit.webp" alt="La cabine de nuit, lumières tamisées" loading="lazy">
+  <img src="/src/site/img/fin.webp" alt="Fauteuils en cuir fauve d'un jet privé, dans la lumière des hublots" loading="lazy">
   <div>
     <h2>Votre prochaine escale suffit.</h2>
     <a class="btn w" href="%BASE_URL%operateur">Commander une prise de vue</a>
@@ -126,7 +126,7 @@
 <footer class="ft">
   <a class="word" href="#top"><svg><use href="#mark"/></svg>Jetpix</a>
   <nav aria-label="Pied de page"><a href="%BASE_URL%registre">Registre</a><a href="%BASE_URL%verifier">Vérifier une photo</a><a href="%BASE_URL%operateur">Mon espace</a><a href="%BASE_URL%handler">Assistants en escale</a><a href="%BASE_URL%kit">Équiper une station</a></nav>
-  <p>Fondé par Martin Giraud, courtier en aviation d'affaires depuis 2011, 38 avions vendus. © 2026 Jetpix, Lisbonne. La cabine montrée ici est une image de synthèse, créée pour Jetpix.</p>
+  <p>Fondé par Martin Giraud, courtier en aviation d'affaires depuis 2011, 38 avions vendus. © 2026 Jetpix, Lisbonne. Photos d'illustration : <a href="https://unsplash.com/photos/luxurious-interior-of-a-private-jet-with-comfortable-seating-ogUyaf8JWA4">Andy Wang</a>, <a href="https://unsplash.com/photos/private-jet-cabin-with-leather-seats-xG-pV6Eu-bE">Yaroslav Muzychenko</a>, Unsplash.</p>
 </footer>
 <script type="module" src="/src/site/site.ts"></script>
 </body>

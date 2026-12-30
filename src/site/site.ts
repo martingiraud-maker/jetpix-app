@@ -1,9 +1,5 @@
 import './site.css'
-import neuf from './img/cabine-neuve.webp'
-import neufM from './img/cabine-neuve-m.webp'
-import ancien from './img/cabine-ancienne.webp'
 import photoSrc from './img/photo.webp'
-import { ouvrirCabine, type Cabine } from './cabine'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -23,72 +19,37 @@ document.querySelector('[data-date]')!.textContent = jour
 document.querySelector('[data-stamp]')!.textContent = `Le Bourget, ${jour}, 14:08`
 
 /* ---------- la cabine ---------- */
-const stage = $('stage'), hero = $('hero'), vol = $('top'), wipe = $('wipe'), hd = $('hd'), reg = $<HTMLInputElement>('reg'), hint = $('hint')
-let cab: Cabine | null = null
-const REPOS = innerWidth < innerHeight ? -.1 : 0 // en portrait, la plaque reste dans le cadre
-let yaw = REPOS, pitch = -.05, ty = REPOS, tp = -.05, zoom = 1, tz = 1, touche = false, drag: { x: number; y: number; yaw: number; pitch: number } | null = null
-const PLAQUE = { yaw: -.2255, pitch: .0335 }
+const hero = $('hero'), vol = $('top'), wipe = $('wipe'), hd = $('hd'), reg = $<HTMLInputElement>('reg'), hint = $('hint')
+const annonce = $('annonce'), cabine = $('cabine'), titre = $('titre'), sous = $('sous')
 
 const nom = () => reg.value.trim().toUpperCase() || 'F-HJPX'
-const graver = () => { cab?.graver(nom()); document.querySelector('[data-reg]')!.textContent = nom() }
-reg.oninput = graver
+const ecrire = () => { document.querySelector('[data-reg]')!.textContent = nom() }
+reg.oninput = ecrire
 $('immat').onsubmit = (e) => {
-  e.preventDefault(); reg.blur(); graver()
-  root.classList.add('abord'); touche = true
-  ty = PLAQUE.yaw; tp = PLAQUE.pitch; tz = .42
-  const lien = document.createElement('a'); lien.href = '#s1'; lien.textContent = 'Faites le tour'
-  hint.replaceChildren(`Bienvenue à bord de ${nom()}. `, lien)
-  setTimeout(() => { if (tz === .42) { tz = 1; ty = REPOS; tp = -.05; root.classList.remove('abord') } }, calme ? 6000 : 4200)
+  e.preventDefault(); reg.blur(); ecrire()
+  titre.textContent = nom(); titre.classList.add('immat')
+  sous.textContent = `Votre cabine, telle qu'un acheteur la verrait. Datée du ${jour}.`
+  root.classList.remove('abord'); void root.offsetWidth; root.classList.add('abord')
+  const lien = document.createElement('a'); lien.href = '#s1'; lien.textContent = 'Voir ce que montre l’annonce'
+  hint.replaceChildren(lien)
 }
-const relacher = () => { if (tz !== 1) { tz = 1; root.classList.remove('abord') } }
 
-stage.addEventListener('pointerdown', (e) => { if (e.button) return; relacher(); touche = true; drag = { x: e.clientX, y: e.clientY, yaw: ty, pitch: tp }; stage.setPointerCapture(e.pointerId); stage.classList.add('drag') })
-stage.addEventListener('pointermove', (e) => {
-  if (!drag) return
-  const k = 1.5 / Math.max(stage.clientWidth, 700)
-  ty = drag.yaw - (e.clientX - drag.x) * k
-  if (e.pointerType === 'mouse') tp = clamp(drag.pitch + (e.clientY - drag.y) * k, -.45, .45)
-})
-for (const t of ['pointerup', 'pointercancel'] as const) stage.addEventListener(t, () => { drag = null; stage.classList.remove('drag') })
-addEventListener('keydown', (e) => {
-  if (document.activeElement !== document.body || !visible) return
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { touche = true; ty += e.key === 'ArrowLeft' ? -.25 : .25 }
-})
-
-/* le défilement fait passer l'ancienne cabine, puis ramène la vraie */
-let visible = true, bord: [number, number] = [1, 1]
+/* le défilement fait passer la photo de l'annonce, puis ramène la vraie */
+const [g, d] = wipe.querySelectorAll('span')
 const lire = () => {
   const h = innerHeight, y = scrollY - vol.offsetTop
   hd.classList.toggle('on', scrollY > vol.offsetTop + vol.offsetHeight - 70)
-  visible = y < vol.offsetHeight
-  const s1 = $('s1').offsetTop, s2 = $('s2').offsetTop
-  const a = doux(clamp((y - (s1 - h * .75)) / (h * .7))), b = doux(clamp((y - (s2 - h * .55)) / (h * .75)))
-  bord = [1 - a, 1 - b]
-  const ligne = b > 0 ? bord[1] : bord[0], montre = (a > 0 && a < 1) || (b > 0 && b < 1)
-  wipe.style.opacity = montre ? '1' : '0'; wipe.style.left = `${ligne * 100}%`
-  const [g, d] = wipe.querySelectorAll('span'); g.textContent = b > 0 ? 'Dans l’annonce' : 'À bord, aujourd’hui'; d.textContent = b > 0 ? 'À bord, aujourd’hui' : 'Dans l’annonce'
+  if (y > vol.offsetHeight) return
+  const a = doux(clamp((y - ($('s1').offsetTop - h * .75)) / (h * .7))), b = doux(clamp((y - ($('s2').offsetTop - h * .55)) / (h * .75)))
+  annonce.style.clipPath = `inset(0 ${b * 100}% 0 ${(1 - a) * 100}%)`
+  annonce.style.visibility = a > 0 && b < 1 ? 'visible' : 'hidden'
+  if (!calme) cabine.style.transform = annonce.style.transform = `scale(${1 + .07 * clamp(y / (vol.offsetHeight - h))})`
+  wipe.style.opacity = (a > 0 && a < 1) || (b > 0 && b < 1) ? '1' : '0'; wipe.style.left = `${(1 - (b > 0 ? b : a)) * 100}%`
+  g.textContent = b > 0 ? 'Annonce, sans date' : 'Aujourd’hui'; d.textContent = b > 0 ? 'Aujourd’hui' : 'Annonce, sans date'
   $('shade').style.opacity = String(1 - .5 * clamp(y / h))
-  if (y > h * .3) relacher()
-  hero.style.opacity = String(1 - clamp(y / (h * .55)))
-  hero.inert = y > h * .5
+  hero.style.opacity = String(1 - clamp(y / (h * .55))); hero.inert = y > h * .5
 }
 addEventListener('scroll', lire, { passive: true }); addEventListener('resize', lire); lire()
-
-const image = (t: number) => {
-  if (cab && visible) {
-    const flot = calme || touche ? 0 : Math.sin(t / 5200) * .16
-    const k = calme ? 1 : .07
-    yaw += (ty + flot - yaw) * k; pitch += (tp - pitch) * k; zoom += (tz - zoom) * (calme ? 1 : .045)
-    cab.yaw = yaw; cab.pitch = pitch; cab.zoom = zoom; cab.wipe = bord
-    cab.dessiner()
-  }
-  requestAnimationFrame(image)
-}
-const petit = Math.min(screen.width, screen.height) < 600
-Promise.all([ouvrirCabine($<HTMLCanvasElement>('cabine'), petit ? neufM : neuf, ancien), document.fonts.load('600 100px "Inter Tight"')]).then(([c]) => {
-  if (!c) return
-  cab = c; graver(); requestAnimationFrame(image); $('cabine').classList.add('on')
-}).catch(() => {})
 
 /* ---------- essayez de tricher ---------- */
 const pc = $<HTMLCanvasElement>('photo'), px = pc.getContext('2d', { willReadFrequently: true })!
