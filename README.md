@@ -4,7 +4,8 @@
 
 Le dépôt contient deux pages servies ensemble :
 
-- **Site vitrine** à la racine (`/`, fichier `index.html`, HTML statique autonome) : concept, protocole, offres, vision, contact. Ses boutons mènent aux espaces de l'app.
+- **Site vitrine** à la racine (`/`) : `index.html` + `src/site/` (TypeScript, shader WebGL2, sans dépendance). Le visiteur est assis dans une cabine à 360°, y grave son immatriculation, voit l'ancienne cabine remplacée par la vraie, puis essaie de falsifier une photo scellée (SHA-256 calculé dans le navigateur). Ses boutons mènent aux espaces de l'app.
+  Les images de cabine sont des rendus 3D originaux, produits par `tools/cabine/cabin.py` (Blender : `pip install bpy`, puis `python cabin.py state=new view=pano w=4800 spp=36 out=neuf.png`).
 - **Application** (`app.html`) servie pour toutes ses routes, avec son accueil sur `/app`.
 
 Application web progressive (installable sur téléphone) qui couvre tout le cycle :
